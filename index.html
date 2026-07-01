@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Образец шрифта</title>
+<style>
+  :root{
+    --bg:#fff;
+    --ink:#000;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --font: var(--mono);        /* заменяется на загруженный шрифт */
+    --edge:2px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--mono);
+    font-size:15px; line-height:1.4;
+    -webkit-text-size-adjust:100%;
+    padding:16px;
+  }
+
+  .sheet{ max-width:1040px; margin:0 auto; border:3px solid var(--ink); }
+
+  .hd{ padding:20px 18px; border-bottom:var(--edge) solid var(--ink); }
+  .hd h1{ margin:0; font-size:clamp(20px,5.5vw,30px); font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .sub{ margin:.55rem 0 0; font-size:12px; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }
+
+  .block{ padding:18px; border-bottom:var(--edge) solid var(--ink); }
+  .lbl{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; margin-bottom:12px; }
+
+  /* зона загрузки */
+  .drop{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    min-height:120px; padding:20px; text-align:center; cursor:pointer;
+    border:var(--edge) solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    transition:background .05s linear, color .05s linear, box-shadow .05s linear, transform .05s linear;
+    -webkit-user-select:none; user-select:none;
+  }
+  .drop *{ pointer-events:none; }
+  .drop-main{ font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .drop-sub{ font-size:11px; letter-spacing:.14em; opacity:.65; }
+  .drop:hover{ background:var(--ink); color:var(--bg); }
+  .drop.drag,.drop:active{ background:var(--ink); color:var(--bg); box-shadow:0 0 0 var(--ink); transform:translate(6px,6px); }
+
+  .meta{ margin-top:12px; font-size:12px; letter-spacing:.02em; word-break:break-all; border-top:var(--edge) solid var(--ink); padding-top:10px; }
+  .meta b{ font-weight:700; }
+
+  /* поле ввода + предпросмотр */
+  .input{
+    width:100%; display:block; resize:vertical; min-height:56px;
+    font-family:var(--mono); font-size:14px; line-height:1.4;
+    color:var(--ink); background:var(--bg);
+    border:var(--edge) solid var(--ink); padding:12px; margin-bottom:14px;
+  }
+  .input:disabled{ opacity:.45; cursor:not-allowed; }
+  .input:focus{ outline:none; }
+  .preview{
+    font-family:var(--font);
+    font-size:clamp(28px,9vw,64px); line-height:1.15;
+    word-break:break-word; overflow-wrap:anywhere;
+    border:var(--edge) solid var(--ink); padding:16px; min-height:1.2em;
+  }
+  .preview.empty{ font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; opacity:.5; }
+
+  /* кнопка */
+  .btn{
+    font-family:var(--mono); font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    background:var(--bg); color:var(--ink); border:var(--edge) solid var(--ink);
+    padding:12px 18px; cursor:pointer; box-shadow:5px 5px 0 var(--ink);
+    transition:background .05s linear, color .05s linear, box-shadow .05s linear, transform .05s linear;
+  }
+  .btn:hover:not(:disabled){ background:var(--ink); color:var(--bg); }
+  .btn:active:not(:disabled){ box-shadow:0 0 0 var(--ink); transform:translate(5px,5px); }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+
+  .gl-head{ margin-top:14px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; }
+
+  .grid{
+    margin-top:12px; display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(74px,1fr));
+    gap:1px; background:var(--ink); border:var(--edge) solid var(--ink);
+  }
+  .cell{
+    background:var(--bg); color:var(--ink); font:inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px; padding:12px 6px; min-height:84px; cursor:pointer; border:0;
+  }
+  .cell:hover{ background:var(--ink); color:var(--bg); }
+  .glyph{ font-family:var(--font); font-size:clamp(22px,6vw,34px); line-height:1; color:inherit; }
+  .cp{ font-family:var(--mono); font-size:9px; letter-spacing:.03em; opacity:.55; color:inherit; }
+
+  .ft{ padding:14px 18px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; opacity:.6; }
+
+  .vh{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+  :where(a,button,label,textarea,input,[tabindex]):focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+
+  @media (max-width:560px){
+    body{ padding:10px; }
+    .sheet{ border-width:2px; }
+    .grid{ grid-template-columns:repeat(auto-fill, minmax(60px,1fr)); }
+    .cell{ min-height:72px; gap:6px; padding:10px 4px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{ transition:none !important; }
+    .drop.drag,.drop:active,.btn:active{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="hd">
+    <h1>Font Viewer</h1>
+    <p class="sub">Test ver</p>
+  </header>
+
+  <section class="block" aria-labelledby="lbl-up">
+    <div class="lbl" id="lbl-up">Шрифт</div>
+    <label class="drop" id="drop" tabindex="0" role="button" aria-label="Загрузить файл шрифта">
+      <input class="vh" type="file" id="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" aria-label="Файл шрифта">
+      <span class="drop-main" id="dropMain">Открыть файл</span>
+      <span class="drop-sub">.ttf&nbsp;&nbsp;.otf&nbsp;&nbsp;.woff&nbsp;&nbsp;.woff2</span>
+    </label>
+    <div class="meta" id="meta" hidden></div>
+  </section>
+
+  <section class="block" aria-labelledby="lbl-tx">
+    <div class="lbl" id="lbl-tx">Свой текст</div>
+    <textarea id="text" class="input" rows="2" spellcheck="false" aria-label="Текст для предпросмотра" placeholder="Наберите текст…" disabled>0123</textarea>
+    <div class="preview empty" id="preview">ы</div>
+  </section>
+
+  <section class="block" aria-labelledby="lbl-gl">
+    <div class="lbl" id="lbl-gl">Все глифы</div>
+    <button class="btn" id="show" disabled>Показать все глифы</button>
+    <div class="gl-head" id="glHead" hidden></div>
+    <div class="grid" id="grid" hidden></div>
+  </section>
+
+  <footer class="ft">Z</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var fileInput = $('#file'), drop = $('#drop'), meta = $('#meta'),
+      text = $('#text'), preview = $('#preview'), showBtn = $('#show'),
+      grid = $('#grid'), glHead = $('#glHead'), dropMain = $('#dropMain');
+
+  var ACCEPT = ['ttf','otf','woff','woff2'];
+  var currentFace = null;
+  var codepoints = [];
+  var lastMethod = '';
+  var renderToken = 0;
+
+  function plural(n, one, few, many){
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  var glyphWord = function(n){ return plural(n, 'глиф', 'глифа', 'глифов'); };
+  var symWord   = function(n){ return plural(n, 'символ', 'символа', 'символов'); };
+
+  function sizeStr(b){
+    if (b < 1024) return b + ' Б';
+    if (b < 1048576) return (b/1024).toFixed(1).replace('.', ',') + ' КБ';
+    return (b/1048576).toFixed(1).replace('.', ',') + ' МБ';
+  }
+  function cpHex(cp){ return 'U+' + cp.toString(16).toUpperCase().padStart(4, '0'); }
+  function extOf(name){ var m = /\.([a-z0-9]+)$/i.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  function setPreview(){
+    var v = text.value;
+    if (v.length){ preview.textContent = v; preview.classList.remove('empty'); }
+    else { preview.textContent = 'Пустое поле — введите текст выше.'; preview.classList.add('empty'); }
+  }
+
+  function updateMeta(file, ext, glyphCount){
+    var parts = ['<b>' + esc(file.name) + '</b>', ext.toUpperCase(), sizeStr(file.size)];
+    if (glyphCount != null) parts.push(glyphCount + ' ' + glyphWord(glyphCount));
+    meta.innerHTML = parts.join(' &nbsp;·&nbsp; ');
+    meta.hidden = false;
+  }
+  function showError(msg){
+    meta.hidden = false;
+    meta.innerHTML = '<b>Ошибка.</b> &nbsp;' + esc(msg);
+    dropMain.textContent = 'Перетащите файл или нажмите';
+  }
+
+  // --- перечисление глифов ---
+  function cpsFromOpentype(buffer){
+    var font = opentype.parse(buffer);        // бросает исключение на woff2 / битом файле
+    var set = new Set(), n = font.glyphs.length, i, g, u;
+    for (i = 0; i < n; i++){
+      g = font.glyphs.get(i);
+      if (g.unicodes && g.unicodes.length){ for (u = 0; u < g.unicodes.length; u++) set.add(g.unicodes[u]); }
+      else if (typeof g.unicode === 'number'){ set.add(g.unicode); }
+    }
+    return { cps: Array.from(set), glyphCount: n };
+  }
+
+  // запасной путь (например для woff2): сравнение ширин в трёх стеках шрифтов
+  var RANGES = [
+    [0x0020,0x007E],[0x00A0,0x00FF],[0x0100,0x017F],[0x0180,0x024F],
+    [0x0250,0x02AF],[0x02B0,0x02FF],[0x0300,0x036F],[0x0370,0x03FF],
+    [0x0400,0x04FF],[0x0500,0x052F],[0x1E00,0x1EFF],[0x2000,0x206F],
+    [0x2070,0x209F],[0x20A0,0x20BF],[0x2100,0x214F],[0x2150,0x218F],
+    [0x2190,0x21FF],[0x2200,0x22FF],[0x2300,0x23FF],[0x2460,0x24FF],
+    [0x2500,0x257F],[0x2580,0x259F],[0x25A0,0x25FF],[0x2600,0x26FF],
+    [0x2700,0x27BF]
+  ];
+  function cpsFromCanvas(family){
+    var ctx = document.createElement('canvas').getContext('2d');
+    var q = '"' + family + '"';
+    function w(stack, cp){ ctx.font = '48px ' + stack; return ctx.measureText(String.fromCodePoint(cp)).width; }
+    var out = [], r, cp, a, b, wm, ws, wf;
+    for (r = 0; r < RANGES.length; r++){
+      a = RANGES[r][0]; b = RANGES[r][1];
+      for (cp = a; cp <= b; cp++){
+        wm = w(q + ', monospace', cp);
+        ws = w(q + ', sans-serif', cp);
+        wf = w(q + ', serif', cp);
+        if (wm > 0 && wm === ws && ws === wf) out.push(cp);  // все стеки взяли загруженный шрифт
+      }
+    }
+    return { cps: out, glyphCount: null };
+  }
+
+  function processFile(file){
+    var ext = extOf(file.name);
+    if (ACCEPT.indexOf(ext) === -1){
+      showError('Не тот формат. Нужен .ttf, .otf, .woff или .woff2.');
+      return;
+    }
+    dropMain.textContent = 'Читаю…';
+
+    file.arrayBuffer().then(function(buffer){
+      var family = 'up_' + Date.now();
+      var face = new FontFace(family, buffer.slice(0));
+      return face.load().then(function(){
+        document.fonts.add(face);
+        if (currentFace){ try { document.fonts.delete(currentFace); } catch(e){} }
+        currentFace = face;
+        document.documentElement.style.setProperty('--font', '"' + family + '"');
+
+        var info;
+        try {
+          if (typeof opentype === 'undefined') throw new Error('no-opentype');
+          info = cpsFromOpentype(buffer);
+          lastMethod = 'opentype';
+        } catch(e){
+          info = cpsFromCanvas(family);          // шрифт уже загружен под именем family
+          lastMethod = 'canvas';
+        }
+
+        codepoints = info.cps
+          .filter(function(cp){ return cp >= 0x20 && !(cp >= 0x7F && cp <= 0xA0); })
+          .sort(function(x, y){ return x - y; });
+
+        updateMeta(file, ext, info.glyphCount);
+        text.disabled = false;
+        showBtn.disabled = false;
+        setPreview();
+
+        renderToken++;
+        grid.hidden = true; grid.innerHTML = '';
+        glHead.hidden = true;
+        showBtn.textContent = 'Показать все глифы';
+        dropMain.textContent = 'Перетащите файл или нажмите';
+      });
+    }).catch(function(){
+      showError('Не удалось прочитать этот шрифт.');
+    });
+  }
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    var total = codepoints.length;
+    glHead.hidden = false;
+    glHead.textContent = 'Символы · ' + total + ' ' + symWord(total) + (lastMethod === 'canvas' ? ' · обнаружено' : '');
+    grid.hidden = false;
+
+    var token = ++renderToken, i = 0, BATCH = 400;
+    function step(){
+      if (token !== renderToken) return;
+      var frag = document.createDocumentFragment();
+      var end = Math.min(i + BATCH, total);
+      for (; i < end; i++){
+        var cp = codepoints[i], ch = String.fromCodePoint(cp);
+        var cell = document.createElement('button');
+        cell.type = 'button'; cell.className = 'cell';
+        cell.setAttribute('aria-label', cpHex(cp));
+        cell.title = cpHex(cp) + ' — вставить';
+        var g = document.createElement('span'); g.className = 'glyph'; g.textContent = ch;
+        var c = document.createElement('span'); c.className = 'cp'; c.textContent = cpHex(cp);
+        cell.appendChild(g); cell.appendChild(c);
+        (function(s){ cell.addEventListener('click', function(){ insertChar(s); }); })(ch);
+        frag.appendChild(cell);
+      }
+      grid.appendChild(frag);
+      if (i < total) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function insertChar(ch){
+    var s = text.selectionStart, e = text.selectionEnd;
+    if (typeof s === 'number' && typeof e === 'number'){
+      text.value = text.value.slice(0, s) + ch + text.value.slice(e);
+      var pos = s + ch.length; text.setSelectionRange(pos, pos);
+    } else { text.value += ch; }
+    text.focus();
+    setPreview();
+  }
+
+  // события
+  fileInput.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) processFile(f);
+    fileInput.value = '';
+  });
+  drop.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); }
+  });
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.add('drag'); });
+  });
+  ['dragleave','dragend'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.remove('drag'); });
+  });
+  drop.addEventListener('drop', function(e){
+    e.preventDefault(); e.stopPropagation(); drop.classList.remove('drag');
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) processFile(f);
+  });
+  window.addEventListener('dragover', function(e){ e.preventDefault(); });
+  window.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  text.addEventListener('input', setPreview);
+  showBtn.addEventListener('click', renderGrid);
+})();
+</script>
+</body>
+</html>
